@@ -192,7 +192,7 @@ class _AboutPageState extends State<AboutPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildBadge("📌 Version", "1.2.0"),
+              _buildBadge("📌 Version", "1.3.0"),
               SizedBox(width: 12.w),
               _buildBadge("👨‍💻", "IR Tech Solution"),
             ],
