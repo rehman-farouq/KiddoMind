@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:kids_learning_app/utils/app_assets_path/assets_path.dart';
 import 'package:kids_learning_app/utils/constant/const_dimensions.dart';
 import 'package:kids_learning_app/utils/route/route_constant.dart';
+import 'package:kids_learning_app/widgets/ad_banner.dart';
 import '../widgets/drawer.dart';
 
 class CategoryItem {
@@ -235,6 +236,7 @@ class _MyHomePageState extends State<MyHomePage>
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       drawer: const MyDrawer(),
+      bottomNavigationBar: const AdBanner(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
+import 'package:kids_learning_app/widgets/ad_banner.dart';
 import 'package:kids_learning_app/widgets/learn/learn_models.dart';
 import 'package:kids_learning_app/widgets/learn/learn_view.dart';
 import 'package:kids_learning_app/widgets/learn/quiz_view.dart';
@@ -69,6 +70,7 @@ class _LearnModulePageState extends State<LearnModulePage> {
           ),
         ],
       ),
+      bottomNavigationBar: _isQuiz ? const AdBanner() : null,
       body: Container(
         decoration: _config.backgroundGradient == null
             ? null

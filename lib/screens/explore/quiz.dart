@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/core/ad_service.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:kids_learning_app/utils/constant/constants.dart';
 import 'package:kids_learning_app/utils/route/route_constant.dart';
+import 'package:kids_learning_app/widgets/ad_banner.dart';
 
 class Quiz extends StatefulWidget {
   static const routeName = "/quiz";
@@ -115,7 +117,12 @@ class _QuizState extends State<Quiz> with SingleTickerProviderStateMixin {
       });
       _speakQuestion();
     } else {
-      _showResultDialog();
+      // Interstitial first, then the result dialog.
+      AdService.instance.maybeShowInterstitial(
+        then: () {
+          if (mounted) _showResultDialog();
+        },
+      );
     }
   }
 
@@ -386,6 +393,7 @@ class _QuizState extends State<Quiz> with SingleTickerProviderStateMixin {
           ),
         ],
       ),
+      bottomNavigationBar: const AdBanner(),
       body: AnimatedBuilder(
         animation: _animationController,
         builder: (context, child) {

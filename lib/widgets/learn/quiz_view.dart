@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/core/ad_service.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/widgets/learn/learn_models.dart';
@@ -93,7 +94,13 @@ class _QuizViewState extends State<QuizView>
     AppAudio.instance.speak(_q.speak, pitch: 1.1);
   }
 
-  Future<void> _finish() async {
+  void _finish() {
+    // Interstitial first, then the result screen.
+    AdService.instance.maybeShowInterstitial(then: _showResult);
+  }
+
+  Future<void> _showResult() async {
+    if (!mounted) return;
     setState(() => _finished = true);
     AppAudio.instance.speak('Quiz complete! Well done!');
     final stars = await context
