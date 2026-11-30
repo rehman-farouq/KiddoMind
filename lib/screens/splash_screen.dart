@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:kids_learning_app/utils/route/route_constant.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,7 +14,6 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
-  late Animation<double> _rotationAnimation;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
@@ -32,10 +32,6 @@ class _SplashScreenState extends State<SplashScreen>
 
     _scaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
-
-    _rotationAnimation = Tween<double>(begin: 0.0, end: 2.0 * 3.14159).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.linear),
     );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -90,14 +86,11 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: Stack(
           children: [
-            // Decorative floating elements
             _buildFloatingElements(),
-            // Main content
             Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Animated Logo
                   AnimatedBuilder(
                     animation: _controller,
                     builder: (context, child) {
@@ -105,73 +98,71 @@ class _SplashScreenState extends State<SplashScreen>
                         scale: _scaleAnimation.value,
                         child: Column(
                           children: [
-                            // Logo container with shadow
                             Container(
-                              padding: const EdgeInsets.all(16),
+                              padding: EdgeInsets.all(16.w),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.95),
-                                borderRadius: BorderRadius.circular(30),
+                                color: Colors.white.withValues(alpha: 0.95),
+                                borderRadius: BorderRadius.circular(30.r),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    blurRadius: 30,
-                                    spreadRadius: 10,
+                                    color: Colors.black.withValues(alpha: 0.2),
+                                    blurRadius: 30.r,
+                                    spreadRadius: 10.r,
                                     offset: const Offset(0, 15),
                                   ),
                                 ],
                                 border: Border.all(
                                   color: Colors.white,
-                                  width: 4,
+                                  width: 4.w,
                                 ),
                               ),
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(20.r),
                                 child: Image.asset(
                                   "assets/logo/image.png",
-                                  height: 130,
-                                  width: 130,
+                                  height: 130.r,
+                                  width: 130.r,
                                   fit: BoxFit.cover,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 30),
-                            // App Name with slide animation
+                            SizedBox(height: 30.h),
                             SlideTransition(
                               position: _slideAnimation,
                               child: FadeTransition(
                                 opacity: _fadeAnimation,
                                 child: Column(
                                   children: [
-                                    const Text(
+                                    Text(
                                       "KiddoMind",
                                       style: TextStyle(
-                                        fontSize: 38,
+                                        fontSize: 38.sp,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.white,
                                         letterSpacing: 2,
                                         shadows: [
                                           Shadow(
-                                            blurRadius: 10,
+                                            blurRadius: 10.r,
                                             color: Colors.black26,
                                             offset: Offset(0, 3),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
+                                    SizedBox(height: 6.h),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 4,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 16.w,
+                                        vertical: 4.h,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.3),
-                                        borderRadius: BorderRadius.circular(20),
+                                        color: Colors.white.withValues(alpha: 0.3),
+                                        borderRadius: BorderRadius.circular(20.r),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         "🧸 Fun Learning for Kids",
                                         style: TextStyle(
-                                          fontSize: 16,
+                                          fontSize: 16.sp,
                                           color: Colors.white,
                                           fontWeight: FontWeight.w500,
                                           letterSpacing: 1,
@@ -182,25 +173,24 @@ class _SplashScreenState extends State<SplashScreen>
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 40),
-                            // Animated Loader
+                            SizedBox(height: 40.h),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 _buildLoadingDot(0),
-                                const SizedBox(width: 12),
+                                SizedBox(width: 12.w),
                                 _buildLoadingDot(1),
-                                const SizedBox(width: 12),
+                                SizedBox(width: 12.w),
                                 _buildLoadingDot(2),
                               ],
                             ),
-                            const SizedBox(height: 16),
+                            SizedBox(height: 16.h),
                             FadeTransition(
                               opacity: _fadeAnimation,
-                              child: const Text(
+                              child: Text(
                                 "Loading...",
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 14.sp,
                                   color: Colors.white70,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -214,17 +204,16 @@ class _SplashScreenState extends State<SplashScreen>
                 ],
               ),
             ),
-            // Bottom decoration
             Positioned(
-              bottom: 30,
+              bottom: 30.h,
               left: 0,
               right: 0,
               child: Center(
                 child: Text(
                   "✨ Made with ❤️",
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.5),
-                    fontSize: 12,
+                    color: Colors.white.withValues(alpha: 0.5),
+                    fontSize: 12.sp,
                   ),
                 ),
               ),
@@ -245,16 +234,16 @@ class _SplashScreenState extends State<SplashScreen>
         return Transform.scale(
           scale: 0.5 + (scale * 0.5),
           child: Container(
-            width: 16,
-            height: 16,
+            width: 16.r,
+            height: 16.r,
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.white.withOpacity(0.3),
-                  blurRadius: 10,
-                  spreadRadius: 5,
+                  color: Colors.white.withValues(alpha: 0.3),
+                  blurRadius: 10.r,
+                  spreadRadius: 5.r,
                 ),
               ],
             ),
@@ -291,7 +280,7 @@ class _SplashScreenState extends State<SplashScreen>
                 opacity: opacity.clamp(0.0, 1.0),
                 child: Text(
                   element["emoji"] as String,
-                  style: const TextStyle(fontSize: 30),
+                  style: TextStyle(fontSize: 30.sp),
                 ),
               ),
             );

@@ -1,7 +1,5 @@
 class AssetsPath {
-  //Image assets
   static const String _images = 'assets/images/';
-  static const String _flowerImages = 'assets/images/flowers/';
   static const String _alphabetImages = 'assets/images/alphabet/';
   static const String _animalImages = 'assets/images/animal/';
   static const String _birdImages = 'assets/images/birds/';
@@ -9,12 +7,9 @@ class AssetsPath {
   static const String _solarImages = 'assets/images/solar/';
   static const String _coloursImages = 'assets/colours/';
 
-  //Sound assets
   static const String _sounds = 'assets/sounds/';
   static const String _animalSound = 'assets/sounds/animals/';
   static const String _birdSound = 'assets/sounds/birds/';
-
-  //Image assets
 
   static String getImage(String name) {
     return _images + name;
@@ -43,12 +38,6 @@ class AssetsPath {
   static String getColoursImage(String name) {
     return _coloursImages + name;
   }
-
-  static String getFlowerImage(String name) {
-    return _flowerImages + name;
-  }
-
-  //Sound assets
 
   static String getSound(String name) {
     return _sounds + name;
@@ -118,7 +107,6 @@ class Animals {
   static const String tiger = 'tiger.jpg';
   static const String zebra = 'zebra.jpg';
 
-  //sound
   static const String bearSound = 'bear_sound.mp3';
   static const String catSound = 'cat_sound.wav';
   static const String cowSound = 'cow_sound.mp3';
@@ -165,8 +153,6 @@ class Birds {
   static const String swan = 'swan.jpg';
   static const String vulture = 'vulture.jpg';
   static const String woodpecker = 'woodpecker.jpg';
-
-  //sound
 
   static const String bagulaSound = 'Bagula.mp3';
   static const String bayaSound = 'Baya.mp3';
@@ -238,24 +224,6 @@ class ColorImages {
   static const String violet = 'violet.svg';
   static const String white = 'white.svg';
   static const String yellow = 'yellow.svg';
-}
-
-class Flowers {
-  static const String flowerBanner = 'flowers.jpg';
-  static const String daisy = 'daisy.svg';
-  static const String hibiscus = 'hibiscus.svg';
-  static const String lavender = 'lavender.svg';
-  static const String lily = 'lily.svg';
-  static const String marigold = 'marigold.svg';
-  static const String rose = 'rose.svg';
-  static const String sunflower = 'sunflower.svg';
-  static const String tulip = 'tulip.svg';
-  static const String dandelion = 'dandelion.svg';
-  static const String jasmine = 'jasmine.svg';
-  static const String lotus = 'lotus.svg';
-  static const String carnation = 'carnation.svg';
-  static const String poppy = 'poppy.svg';
-  static const String daffodil = 'daffodil.svg';
 }
 
 class SolarSystem {

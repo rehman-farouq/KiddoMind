@@ -3,19 +3,14 @@ import 'package:kids_learning_app/model/animal_model.dart';
 import 'package:kids_learning_app/model/bird_model.dart';
 import 'package:kids_learning_app/model/fruit_model.dart';
 import 'package:kids_learning_app/model/itemdata_model.dart';
-import 'package:kids_learning_app/model/occupation_model.dart';
 import 'package:kids_learning_app/model/question_model.dart';
-import 'package:kids_learning_app/model/season_model.dart';
 import 'package:flutter/material.dart';
 import 'package:kids_learning_app/utils/route/route_constant.dart';
-import '../../model/colours_model.dart';
-import '../../model/flower_model.dart';
 import '../../model/planet_model.dart';
 import '../../model/module.dart';
 import 'package:kids_learning_app/utils/app_assets_path/assets_path.dart';
 
 class AppConstants {
-  ///   plantes
   static List<Planet> planets = [
     Planet(
       name: 'Sun',
@@ -73,172 +68,44 @@ class AppConstants {
     ),
   ];
 
-  ///  flowers
-
-  static List<Flower> flowers = [
-    Flower(
-      name: "Rose",
-      resource: AssetsPath.getFlowerImage(Flowers.rose),
-      background: Colors.redAccent,
-    ),
-    Flower(
-      name: "Sunflower",
-      resource: AssetsPath.getFlowerImage(Flowers.sunflower),
-      background: Colors.yellowAccent,
-    ),
-    Flower(
-      name: "Lily",
-      resource: AssetsPath.getFlowerImage(Flowers.lily),
-      background: Colors.greenAccent,
-    ),
-    Flower(
-      name: "Marigold",
-      resource: AssetsPath.getFlowerImage(Flowers.marigold),
-      background: Colors.yellow,
-    ),
-    Flower(
-      name: "Carnation",
-      resource: AssetsPath.getFlowerImage(Flowers.carnation),
-      background: Colors.redAccent,
-    ),
-    Flower(
-      name: "Daffodil",
-      resource: AssetsPath.getFlowerImage(Flowers.daffodil),
-      background: Colors.purpleAccent,
-    ),
-    Flower(
-      name: "Daisy",
-      resource: AssetsPath.getFlowerImage(Flowers.daisy),
-      background: Colors.green,
-    ),
-    Flower(
-      name: "Poppy",
-      resource: AssetsPath.getFlowerImage(Flowers.poppy),
-      background: Colors.redAccent,
-    ),
-    Flower(
-      name: "Tulip",
-      resource: AssetsPath.getFlowerImage(Flowers.tulip),
-      background: Colors.pink,
-    ),
-    Flower(
-      name: "Lavender",
-      resource: AssetsPath.getFlowerImage(Flowers.lavender),
-      background: Colors.purple,
-    ),
-    Flower(
-      name: "Hibiscus",
-      resource: AssetsPath.getFlowerImage(Flowers.hibiscus),
-      background: Colors.red,
-    ),
-  ];
-
-  /// colors
-
-  static List<Colours> colours = [
-    Colours(
-      name: 'Blue',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.blue),
-      bgColor: Colors.lightBlueAccent,
-      fontColor: Colors.lightBlueAccent,
-    ),
-    Colours(
-      name: 'Yellow',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.yellow),
-      bgColor: Colors.yellow.shade600,
-      fontColor: Colors.yellow.shade600,
-    ),
-    Colours(
-      name: 'Black',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.black),
-      bgColor: Colors.black,
-      fontColor: Colors.black,
-    ),
-    Colours(
-      name: 'Green',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.green),
-      bgColor: Colors.green,
-      fontColor: Colors.green,
-    ),
-    Colours(
-      name: 'Pink',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.pink),
-      bgColor: Colors.pink.shade300,
-      fontColor: Colors.pink.shade300,
-    ),
-    Colours(
-      name: 'White',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.white),
-      bgColor: Colors.grey.shade400,
-      fontColor: Colors.grey.shade400,
-    ),
-    Colours(
-      name: 'Red',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.red),
-      bgColor: Colors.red,
-      fontColor: Colors.red,
-    ),
-    Colours(
-      name: 'Violet',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.violet),
-      bgColor: Colors.deepPurple,
-      fontColor: Colors.deepPurple,
-    ),
-    Colours(
-      name: 'Brown',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.brown),
-      bgColor: const Color(0xFF964B00),
-      fontColor: const Color(0xFF964B00),
-    ),
-    Colours(
-      name: 'Orange',
-      jpgAsset: AssetsPath.getColoursImage(ColorImages.orange),
-      bgColor: Colors.orange,
-      fontColor: Colors.orange,
-    ),
-  ];
-
-  ///  modules
   static List<Module> modules = [
     Module(
       name: 'A-Z',
       description: 'Learn A to Z with production and an example',
       thumbnailPath: AssetsPath.getAlphabetImage(Alphabets.alphabets),
-      route: AllRoutesConstant.atozRoute, // Use route name
+      route: AllRoutesConstant.atozRoute,
       backgroundColor: const Color.fromARGB(193, 76, 175, 79),
     ),
     Module(
       name: 'Birds',
       description: 'Look out for Birds with their sounds',
       thumbnailPath: AssetsPath.getBirdImage(Birds.birds),
-      route: AllRoutesConstant.birdsRoute, // Use route name
+      route: AllRoutesConstant.birdsRoute,
       backgroundColor: const Color.fromARGB(193, 76, 207, 222),
     ),
     Module(
       name: "Animal",
       description: "Explore and Learn about the Animals",
       thumbnailPath: AssetsPath.getAnimalImage(Animals.animals),
-      route: AllRoutesConstant.animalRoute, // Use route name
+      route: AllRoutesConstant.animalRoute,
       backgroundColor: const Color.fromARGB(193, 21, 234, 28),
     ),
     Module(
       name: "Body Parts",
       description: "Explore and Learn about the Body Parts",
       thumbnailPath: AssetsPath.getBodyImage(Body.body),
-      route: AllRoutesConstant.partsRoute, // Use route name
+      route: AllRoutesConstant.partsRoute,
       backgroundColor: const Color.fromARGB(193, 76, 207, 222),
     ),
     Module(
       name: 'Quiz',
       description: 'Fun Quizzes for Curious Kids!',
       thumbnailPath: "./assets/images/quiz.jpg",
-      route: AllRoutesConstant.quizRoute, // Use route name
+      route: AllRoutesConstant.quizRoute,
       backgroundColor: const Color.fromARGB(193, 76, 175, 79),
     ),
-    // Add other modules
   ];
 
-  /// body parts
   static const List<String> candidates = [
     "Eye",
     "Lips",
@@ -272,64 +139,61 @@ class AppConstants {
     "Wrist",
   ];
 
-  ///  questions
   static List<Questions> ques = [
     Questions(
       question: "How many Orange Cars are there?",
       options: ["5", "6", "1", "2"],
       image: "assets/quiz/q1.jpg",
-      answer: 3, // Index of the correct option, in this case, "Paris"
+      answer: 3,
     ),
     Questions(
       question: "Count the Pokemons.",
       image: "assets/quiz/q2.jpg",
 
       options: ["11", "9", "10", "8"],
-      answer: 2, // Index of the correct option, in this case, "Au"
+      answer: 2,
     ),
     Questions(
       question: "1,2,_,4,5",
       options: ["5", "3", "6", "4"],
-      answer: 1, // Index of the correct option, in this case, "105"
+      answer: 1,
     ),
     Questions(
       question: "10,20_,40,50",
       options: ["60", "20", "30", "70"],
-      answer: 2, // Index of the correct option, in this case, "Dart"
+      answer: 2,
     ),
     Questions(
       question: "Count Yellow Bears.",
       image: "assets/quiz/q5.jpg",
       options: ["2", "3", "4", "5"],
-      answer: 1, // Index of the correct option, in this case, "1492"
+      answer: 1,
     ),
     Questions(
       question: "Count the Number of Balls",
       image: "assets/quiz/q6.jpg",
       options: ["5", "6", "4", "7"],
-      answer: 0, // Index of the correct option, in this case, "1492"
+      answer: 0,
     ),
     Questions(
       question: "Count Hearts",
       image: "assets/quiz/q7.jpg",
       options: ["10", "6", "9", "7"],
-      answer: 3, // Index of the correct option, in this case, "1492"
+      answer: 3,
     ),
     Questions(
       question: "Count Buckets",
       image: "assets/quiz/q9.jpg",
       options: ["1", "2", "3", "4"],
-      answer: 0, // Index of the correct option, in this case, "1492"
+      answer: 0,
     ),
     Questions(
       question: "Count the pencils",
       image: "assets/quiz/q10.jpg",
       options: ["10", "12", "13", "11"],
-      answer: 2, // Index of the correct option, in this case, "1492"
+      answer: 2,
     ),
   ];
-
-  ///  alphabets
 
   static List<ItemData> alphabetItems = [
     ItemData(
@@ -490,8 +354,6 @@ class AppConstants {
     ),
   ];
 
-  /// animails
-
   static List<Animal> animals = [
     Animal(
       name: 'Cat',
@@ -615,7 +477,6 @@ class AppConstants {
     ),
   ];
 
-  ///  birds
   static List<Bird> birds = [
     Bird(
       name: 'Sparrow',
@@ -745,150 +606,6 @@ class AppConstants {
     ),
   ];
 
-  /// seasons
-
-  static List<Season> seasons = [
-    Season(
-      name: 'Spring',
-      description:
-          'Spring is the season of new beginnings. Fresh buds bloom and animals awaken.',
-      imageAsset: 'assets/seasons/spring.svg',
-      backgroundColor: Colors.lightGreen,
-    ),
-    Season(
-      name: 'Summer',
-      description:
-          'Summer is the hottest of the four temperate seasons, falling after spring and before autumn.',
-      imageAsset: 'assets/seasons/summer.svg',
-      backgroundColor: Colors.yellowAccent.shade400,
-    ),
-    Season(
-      name: 'Autumn',
-      description:
-          'Autumn is the season of the year between summer and winter, during which temperatures gradually decrease.',
-      imageAsset: 'assets/seasons/autumn.svg',
-      backgroundColor: Colors.orangeAccent,
-    ),
-    Season(
-      name: 'Winter',
-      description:
-          'Winter is the coldest season of the year in polar and temperate zones.',
-      imageAsset: 'assets/seasons/winter.svg',
-      backgroundColor: Colors.lightBlue,
-    ),
-  ];
-
-  ///  occupations
-
-  static final List<Occupation> occupations = [
-    Occupation(
-      name: "Doctor",
-      description:
-          "A doctor works in a hospital and helps people get better when they are sick.",
-      svgAsset: "assets/occupations/doctor.svg",
-      backgroundColor: Colors.lightBlue.shade200,
-    ),
-    Occupation(
-      name: "Teacher",
-      description:
-          "A teacher works in a school and teaches children how to read and write.",
-      svgAsset: "assets/occupations/teacher.svg",
-      backgroundColor: Colors.yellow.shade100,
-    ),
-    Occupation(
-      name: "Police Officer",
-      description:
-          "A police officer works in the police station and catches thieves.",
-      svgAsset: "assets/occupations/police.svg",
-      backgroundColor: Colors.green.shade200,
-    ),
-    Occupation(
-      name: "Engineer",
-      description:
-          "An engineer works in many places and build machines, buildings and bridges.",
-      svgAsset: "assets/occupations/engineer.svg",
-      backgroundColor: Colors.red.shade200,
-    ),
-    Occupation(
-      name: "Pilot",
-      description:
-          "A pilot flies airplanes to take people to different places in the world.",
-      svgAsset: "assets/occupations/pilot.svg",
-      backgroundColor: Colors.white,
-    ),
-    Occupation(
-      name: "Artist",
-      description:
-          "An artist works in a studio and makes beautiful pictures and sculptures.",
-      svgAsset: "assets/occupations/artist.svg",
-      backgroundColor: Colors.grey.shade300,
-    ),
-    Occupation(
-      name: "Author",
-      description:
-          "An author works at home or in an office and writes books and stories for people to read.",
-      svgAsset: "assets/occupations/author.svg",
-      backgroundColor: Colors.grey.shade300,
-    ),
-    Occupation(
-      name: "Photographer",
-      description:
-          "A photographer works in different places and takes pictures of people, places, and things.",
-      svgAsset: "assets/occupations/photographer.svg",
-      backgroundColor: Colors.lightBlue.shade100,
-    ),
-    Occupation(
-      name: "Vet",
-      description:
-          "A veterinarian works in an animal hospital and helps pets and other animals when they are sick.",
-      svgAsset: "assets/occupations/vet.svg",
-      backgroundColor: Colors.cyan.shade200,
-    ),
-    Occupation(
-      name: "Farmer",
-      description:
-          "A farmer works on a farm and grows vegetables and fruits that we eat.",
-      svgAsset: "assets/occupations/farmer.svg",
-      backgroundColor: Colors.yellow.shade700,
-    ),
-    Occupation(
-      name: "Carpenter",
-      description:
-          "A carpenter works in workshops and makes furniture for our houses.",
-      svgAsset: "assets/occupations/carpenter.svg",
-      backgroundColor: Colors.orange.shade100,
-    ),
-    Occupation(
-      name: "Electrician",
-      description:
-          "An electrician works in homes and fixes electrical wires and lights.",
-      svgAsset: "assets/occupations/electrician.svg",
-      backgroundColor: Colors.lightBlue.shade200,
-    ),
-    Occupation(
-      name: "Barber",
-      description: "A barber works in a barbershop and cuts hair.",
-      svgAsset: "assets/occupations/barber.svg",
-      backgroundColor: Colors.lightBlue.shade200,
-    ),
-    Occupation(
-      name: "Dentist",
-      description:
-          "A dentist works in a dental hospital and helps keep our teeth clean and healthy.",
-      svgAsset: "assets/occupations/dentist.svg",
-      backgroundColor: Colors.white,
-    ),
-    Occupation(
-      name: "Lawyer",
-      description:
-          "A lawyer works in an office and helps people understand and follow the law.",
-      svgAsset: "assets/occupations/lawyer.svg",
-      backgroundColor: Colors.brown.shade300,
-    ),
-  ];
-
-  /// fruits
-
   static List<Fruit> Fruits = [
     Fruit(
       name: 'Apple',
@@ -946,7 +663,7 @@ class AppConstants {
     ),
     Fruit(
       name: 'Onion',
-      svgAsset: 'assets/fruitsVeges/onion.svg',
+      svgAsset: 'assets/fruitsVeges/onion.png',
       backgroundColor: Colors.white,
       isfruit: false,
     ),
@@ -970,7 +687,7 @@ class AppConstants {
     ),
     Fruit(
       name: 'Strawberry',
-      svgAsset: 'assets/fruitsVeges/strawberry.svg',
+      svgAsset: 'assets/fruitsVeges/strawberry.png',
       backgroundColor: Colors.white,
       isfruit: true,
     ),
@@ -995,10 +712,7 @@ class AppConstants {
   static const String shape = 'Shapes';
   static const String solar = 'Solar System';
   static const String color = 'Colours';
-  static const String flower = 'Flowers';
   static const String fruit = 'Fruits & Vegetables';
-  static const String occupation = 'Occupations';
-  static const String season = 'Seasons Serenade';
   static const String description =
       'Interactive app to let your kids learn various things like\n\n - A - Z alphabets.\n - Animals and their sounds.\n - Birds and their sounds.\n - Various shapes.\n - Body parts.\n - Solar system.\n';
 }

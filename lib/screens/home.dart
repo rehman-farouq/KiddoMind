@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/core/progress_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:kids_learning_app/utils/app_assets_path/assets_path.dart';
 import 'package:kids_learning_app/utils/constant/const_dimensions.dart';
 import 'package:kids_learning_app/utils/route/route_constant.dart';
+import 'package:kids_learning_app/widgets/ad_banner.dart';
 import '../widgets/drawer.dart';
-import 'dart:math';
 
-// ========== HELPER CLASS FOR CLEAN CATEGORY DATA ==========
 class CategoryItem {
   final String title;
   final String image;
@@ -24,15 +26,27 @@ class CategoryItem {
   });
 }
 
+const Map<String, String> _moduleIdByRoute = {
+  AllRoutesConstant.atozRoute: 'atoz',
+  AllRoutesConstant.animalRoute: 'animals',
+  AllRoutesConstant.partsRoute: 'parts',
+  AllRoutesConstant.birdsRoute: 'birds',
+  AllRoutesConstant.colourRoute: 'colours',
+  AllRoutesConstant.fruitRoute: 'fruits',
+  AllRoutesConstant.solarRoute: 'planets',
+  AllRoutesConstant.countingRoute: 'counting',
+  AllRoutesConstant.tableRoute: 'table',
+};
+
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({Key? key}) : super(key: key);
+  const MyHomePage({super.key});
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage>
-    with TickerProviderStateMixin {  // ← Changed from SingleTickerProviderStateMixin
+    with TickerProviderStateMixin {
   late List<bool> _isImageClicked;
   late List<CategoryItem> _shuffledCategories;
   late AnimationController _animationController;
@@ -42,7 +56,6 @@ class _MyHomePageState extends State<MyHomePage>
   late Animation<double> _scaleAnimation;
   late Animation<double> _floatAnimation;
 
-  // 📚 Base categories
   final List<CategoryItem> _baseCategories = [
     CategoryItem(
       title: "Alphabets",
@@ -52,14 +65,6 @@ class _MyHomePageState extends State<MyHomePage>
       route: AllRoutesConstant.atozRoute,
       color: const Color(0xFFFF6B6B),
     ),
-    // CategoryItem(
-    //   title: "Urdu Letters",
-    //   emoji: "📜",
-    //   image: "assets/images/urdu.png",
-    //   shortDesc: "Learn Urdu alphabet!",
-    //   route: AllRoutesConstant.urduRoute,
-    //   color: const Color(0xFF4CAF50),
-    // ),
     CategoryItem(
       title: "Animals",
       emoji: "🐘",
@@ -192,34 +197,37 @@ class _MyHomePageState extends State<MyHomePage>
         elevation: 0,
         title: Row(
           children: [
-            const Text(
+            Text(
               '🧸 Kids Zone',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                fontSize: 22,
+                fontSize: 22.sp,
                 shadows: [
                   Shadow(
-                    blurRadius: 10,
+                    blurRadius: 10.r,
                     color: Colors.black26,
                     offset: Offset(0, 2),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                "${_shuffledCategories.length}",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
+            SizedBox(width: 8.w),
+            Consumer<ProgressProvider>(
+              builder: (context, progress, _) => Container(
+                padding:
+                    EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Text(
+                  '🔥 ${progress.streak}   ⭐ ${progress.stars}',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.sp,
+                  ),
                 ),
               ),
             ),
@@ -228,6 +236,7 @@ class _MyHomePageState extends State<MyHomePage>
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       drawer: const MyDrawer(),
+      bottomNavigationBar: const AdBanner(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -242,10 +251,9 @@ class _MyHomePageState extends State<MyHomePage>
         ),
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12.w),
           child: Column(
             children: [
-              // Welcome message with float animation
               AnimatedBuilder(
                 animation: _floatAnimation,
                 builder: (context, child) {
@@ -255,8 +263,7 @@ class _MyHomePageState extends State<MyHomePage>
                   );
                 },
               ),
-              const SizedBox(height: 16),
-              // Categories grid
+              SizedBox(height: 16.h),
               AnimatedBuilder(
                 animation: _animationController,
                 builder: (context, child) {
@@ -271,17 +278,19 @@ class _MyHomePageState extends State<MyHomePage>
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: isTablet ? 3 : 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12.w,
+                            mainAxisSpacing: 12.h,
                             childAspectRatio: 0.9,
                           ),
                           itemCount: _shuffledCategories.length,
                           itemBuilder: (context, index) {
-                            return _buildCategoryCard(
-                              context: context,
-                              category: _shuffledCategories[index],
-                              index: index,
-                            );
+                            return Builder(
+                                                              builder: (context) => _buildCategoryCard(
+                                                                context: context,
+                                                                category: _shuffledCategories[index],
+                                                                index: index,
+                                                              ),
+                                                       );
                           },
                         ),
                       ),
@@ -289,7 +298,7 @@ class _MyHomePageState extends State<MyHomePage>
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
             ],
           ),
         ),
@@ -299,19 +308,19 @@ class _MyHomePageState extends State<MyHomePage>
 
   Widget _buildWelcomeMessage() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(25.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withOpacity(0.3),
-            blurRadius: 20,
-            spreadRadius: 5,
+            color: Colors.orange.withValues(alpha: 0.3),
+            blurRadius: 20.r,
+            spreadRadius: 5.r,
             offset: const Offset(0, 8),
           ),
         ],
@@ -319,34 +328,34 @@ class _MyHomePageState extends State<MyHomePage>
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(20),
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(20.r),
             ),
-            child: const Text(
+            child: Text(
               "🌟",
-              style: TextStyle(fontSize: 30),
+              style: TextStyle(fontSize: 30.sp),
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "Welcome to Kids Zone!",
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 18,
+                    fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   "Tap any card to start learning 🎯",
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
-                    fontSize: 13,
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 13.sp,
                   ),
                 ),
               ],
@@ -362,6 +371,10 @@ class _MyHomePageState extends State<MyHomePage>
     required CategoryItem category,
     required int index,
   }) {
+    final moduleId = _moduleIdByRoute[category.route];
+    final done = moduleId != null &&
+        context.select<ProgressProvider, bool>((p) => p.isCompleted(moduleId));
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -379,26 +392,25 @@ class _MyHomePageState extends State<MyHomePage>
             ? ConstantDimensions.heightSmallImage
             : ConstantDimensions.heightBigImage,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(25.r),
           boxShadow: [
             BoxShadow(
-              color: category.color.withOpacity(0.4),
-              blurRadius: 15,
-              spreadRadius: 2,
+              color: category.color.withValues(alpha: 0.4),
+              blurRadius: 15.r,
+              spreadRadius: 2.r,
               offset: const Offset(0, 8),
             ),
           ],
           border: Border.all(
-            color: Colors.white.withOpacity(0.8),
-            width: 3,
+            color: Colors.white.withValues(alpha: 0.8),
+            width: 3.w,
           ),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(25.r),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Image with Hero animation
               Hero(
                 tag: 'category_${category.title}',
                 child: Image.asset(
@@ -410,14 +422,13 @@ class _MyHomePageState extends State<MyHomePage>
                       child: Center(
                         child: Text(
                           category.emoji,
-                          style: const TextStyle(fontSize: 60),
+                          style: TextStyle(fontSize: 60.sp),
                         ),
                       ),
                     );
                   },
                 ),
               ),
-              // Gradient overlay
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -425,30 +436,49 @@ class _MyHomePageState extends State<MyHomePage>
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      Colors.black.withOpacity(0.4),
-                      Colors.black.withOpacity(0.7),
+                      Colors.black.withValues(alpha: 0.4),
+                      Colors.black.withValues(alpha: 0.7),
                     ],
                   ),
                 ),
               ),
-              // Content
+              if (done)
+                Positioned(
+                  top: 8.h,
+                  right: 8.w,
+                  child: Container(
+                    padding: EdgeInsets.all(4.w),
+                    decoration: const BoxDecoration(
+                      color: Colors.green,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 18.sp,
+                    ),
+                  ),
+                ),
               Padding(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(12.w),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Emoji with animation
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
-                      transform: Matrix4.identity()..scale(_isImageClicked[index] ? 0.8 : 1.0),
+                      transform: Matrix4.diagonal3Values(
+                        _isImageClicked[index] ? 0.8 : 1.0,
+                        _isImageClicked[index] ? 0.8 : 1.0,
+                        1.0,
+                      ),
                       child: Text(
                         category.emoji,
-                        style: const TextStyle(
-                          fontSize: 28,
+                        style: TextStyle(
+                          fontSize: 28.sp,
                           shadows: [
                             Shadow(
-                              blurRadius: 10,
+                              blurRadius: 10.r,
                               color: Colors.black26,
                               offset: Offset(0, 2),
                             ),
@@ -456,48 +486,45 @@ class _MyHomePageState extends State<MyHomePage>
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    // Title
+                    SizedBox(height: 4.h),
                     Text(
                       category.title,
-                      style: const TextStyle(
-                        fontSize: 15,
+                      style: TextStyle(
+                        fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                         shadows: [
                           Shadow(
-                            blurRadius: 8,
+                            blurRadius: 8.r,
                             color: Colors.black38,
                             offset: Offset(0, 2),
                           ),
                         ],
                       ),
                     ),
-                    // Description
                     Text(
                       category.shortDesc,
                       style: TextStyle(
-                        fontSize: 10,
-                        color: Colors.white.withOpacity(0.9),
+                        fontSize: 10.sp,
+                        color: Colors.white.withValues(alpha: 0.9),
                         shadows: [
                           Shadow(
-                            blurRadius: 6,
+                            blurRadius: 6.r,
                             color: Colors.black38,
                             offset: Offset(0, 2),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    // Explore indicator
+                    SizedBox(height: 6.h),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 2.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.25),
-                        borderRadius: BorderRadius.circular(10),
+                        color: Colors.white.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -505,16 +532,16 @@ class _MyHomePageState extends State<MyHomePage>
                           Text(
                             "Explore",
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.9),
-                              fontSize: 8,
+                              color: Colors.white.withValues(alpha: 0.9),
+                              fontSize: 8.sp,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4.w),
                           Icon(
                             Icons.arrow_forward_rounded,
-                            color: Colors.white.withOpacity(0.9),
-                            size: 10,
+                            color: Colors.white.withValues(alpha: 0.9),
+                            size: 10.sp,
                           ),
                         ],
                       ),
