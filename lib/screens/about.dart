@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -17,16 +18,32 @@ class _AboutPageState extends State<AboutPage>
   @override
   void initState() {
     super.initState();
+
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOut,
+      ),
     );
-    _slideAnimation = Tween<double>(begin: 30.0, end: 0.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+
+    _slideAnimation = Tween<double>(
+      begin: 30.0,
+      end: 0.0,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOut,
+      ),
     );
+
     _animationController.forward();
   }
 
@@ -58,14 +75,17 @@ class _AboutPageState extends State<AboutPage>
                   Shadow(
                     blurRadius: 10.r,
                     color: Colors.black26,
-                    offset: Offset(0, 2),
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
             ),
             SizedBox(width: 8.w),
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+              padding: EdgeInsets.symmetric(
+                horizontal: 8.w,
+                vertical: 2.h,
+              ),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(12.r),
@@ -131,7 +151,10 @@ class _AboutPageState extends State<AboutPage>
       padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
+          colors: [
+            Color(0xFFFF6B6B),
+            Color(0xFFFF8E53),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -157,7 +180,7 @@ class _AboutPageState extends State<AboutPage>
                 Shadow(
                   blurRadius: 10.r,
                   color: Colors.black26,
-                  offset: Offset(0, 2),
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
@@ -176,7 +199,10 @@ class _AboutPageState extends State<AboutPage>
               ),
               SizedBox(width: 8.w),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 8.w,
+                  vertical: 2.h,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12.r),
@@ -192,7 +218,7 @@ class _AboutPageState extends State<AboutPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildBadge("📌 Version", "1.3.0"),
+              _buildBadge("📌 Version", "1.3.1"),
               SizedBox(width: 12.w),
               _buildBadge("👨‍💻", "IR Tech Solution"),
             ],
@@ -204,7 +230,10 @@ class _AboutPageState extends State<AboutPage>
 
   Widget _buildBadge(String label, String value) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: 12.w,
+        vertical: 4.h,
+      ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(20.r),
@@ -262,7 +291,10 @@ class _AboutPageState extends State<AboutPage>
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
+                colors: [
+                  Color(0xFFFF6B6B),
+                  Color(0xFFFF8E53),
+                ],
               ),
               borderRadius: BorderRadius.circular(20.r),
             ),
@@ -282,7 +314,7 @@ class _AboutPageState extends State<AboutPage>
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFFF6B6B),
+                    color: const Color(0xFFFF6B6B),
                   ),
                 ),
                 Text(
@@ -305,7 +337,10 @@ class _AboutPageState extends State<AboutPage>
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.blue.shade50, Colors.blue.shade100],
+          colors: [
+            Colors.blue.shade50,
+            Colors.blue.shade100,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -333,7 +368,7 @@ class _AboutPageState extends State<AboutPage>
                 style: TextStyle(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1976D2),
+                  color: const Color(0xFF1976D2),
                 ),
               ),
               const Spacer(),
@@ -353,8 +388,10 @@ class _AboutPageState extends State<AboutPage>
           ),
           SizedBox(height: 8.h),
           Text(
-            "This app is designed for kids to enjoy learning in a fun, interactive way. "
-                "It helps children explore alphabets, animals, birds, colors, fruits, the solar system, and more with visual and audio support.",
+            "This app is designed for kids to enjoy learning "
+                "in a fun, interactive way. It helps children explore "
+                "alphabets, animals, birds, colors, fruits, the solar "
+                "system, and more with visual and audio support.",
             style: TextStyle(
               fontSize: 15.sp,
               color: Colors.grey.shade800,
@@ -368,15 +405,101 @@ class _AboutPageState extends State<AboutPage>
 
   Widget _buildFeaturesSection() {
     final features = [
-      {"emoji": "🔤", "title": "A-Z Alphabets", "desc": "Learn letters with pronunciation and examples."},
-      {"emoji": "🐘", "title": "Animals", "desc": "Learn animal names, sounds, and fun facts."},
-      {"emoji": "🐦", "title": "Birds", "desc": "Discover beautiful birds and their sounds."},
-      {"emoji": "🧍", "title": "Body Parts", "desc": "Learn human body parts with easy understanding."},
-      {"emoji": "🎨", "title": "Colors", "desc": "Explore vibrant colors with examples and pronunciation."},
-      {"emoji": "🍎", "title": "Fruits & Vegetables", "desc": "Identify fruits & vegetables, learn which is which."},
-      {"emoji": "🌍", "title": "Solar System", "desc": "Explore planets and learn fun facts about space."},
-      {"emoji": "✏️", "title": "Drawing Board", "desc": "Unleash creativity with a free drawing canvas."},
-      {"emoji": "📖", "title": "Quiz Mode", "desc": "Test your knowledge with interactive quizzes."},
+      {
+        "emoji": "🔤",
+        "title": "A-Z Alphabets",
+        "desc": "Learn letters with pronunciation and examples.",
+      },
+      {
+        "emoji": "🐘",
+        "title": "Animals",
+        "desc": "Learn animal names, sounds, and fun facts.",
+      },
+      {
+        "emoji": "🐦",
+        "title": "Birds",
+        "desc": "Discover beautiful birds and their sounds.",
+      },
+      {
+        "emoji": "🧍",
+        "title": "Body Parts",
+        "desc": "Learn human body parts with easy understanding.",
+      },
+      {
+        "emoji": "🎨",
+        "title": "Colors",
+        "desc": "Explore vibrant colors with examples and pronunciation.",
+      },
+      {
+        "emoji": "🍎",
+        "title": "Fruits & Vegetables",
+        "desc": "Identify fruits and vegetables and learn their names.",
+      },
+      {
+        "emoji": "🌍",
+        "title": "Solar System",
+        "desc": "Explore planets and learn fun facts about space.",
+      },
+      {
+        "emoji": "✏️",
+        "title": "Drawing Board",
+        "desc": "Unleash creativity with a free drawing canvas.",
+      },
+      {
+        "emoji": "📖",
+        "title": "Quiz Mode",
+        "desc": "Test your knowledge with interactive quizzes.",
+      },
+      {
+        "emoji": "🧠",
+        "title": "Memory Match",
+        "desc": "Improve memory by matching pairs of cards.",
+      },
+      {
+        "emoji": "🔊",
+        "title": "Guess the Sound",
+        "desc": "Listen to sounds and guess the correct animal or bird.",
+      },
+      {
+        "emoji": "🌑",
+        "title": "Shadow Match",
+        "desc": "Match objects with their correct shadows.",
+      },
+      {
+        "emoji": "🔍",
+        "title": "Odd One Out",
+        "desc": "Find the item that does not belong in a group.",
+      },
+      {
+        "emoji": "🦁",
+        "title": "Animal of the Day",
+        "desc": "Discover a new animal and learn interesting facts.",
+      },
+      {
+        "emoji": "📔",
+        "title": "My Diary",
+        "desc": "Collect and revisit your animal and bird friends.",
+      },
+      {
+        "emoji": "🏡",
+        "title": "My Zoo",
+        "desc": "Create your own zoo with earned animal stickers.",
+      },
+      {
+        "emoji": "🎮",
+        "title": "Daily Game",
+        "desc": "Enjoy a rotating daily game and earn stars.",
+      },
+      {
+        "emoji": "🌈",
+        "title": "Weekly Themes",
+        "desc": "Explore a different learning theme every week.",
+      },
+      {
+        "emoji": "⭐",
+        "title": "Rewards & Stars",
+        "desc": "Earn stars and stickers while enjoying activities.",
+      },
     ];
 
     return Container(
@@ -398,17 +521,18 @@ class _AboutPageState extends State<AboutPage>
         children: [
           Row(
             children: [
-              Text(
-                "✨ Learning Modules",
-                style: TextStyle(
-                  fontSize: 22.sp,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFFF6B6B),
+              Expanded(
+                child: Text(
+                  "✨ Learning & Fun Features",
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFFFF6B6B),
+                  ),
                 ),
               ),
-              const Spacer(),
               Container(
-                padding: EdgeInsets.all(4.w),
+                padding: EdgeInsets.all(6.w),
                 decoration: BoxDecoration(
                   color: Colors.amber.shade100,
                   borderRadius: BorderRadius.circular(12.r),
@@ -425,11 +549,13 @@ class _AboutPageState extends State<AboutPage>
             ],
           ),
           SizedBox(height: 12.h),
-          ...features.map((feature) => _buildFeature(
-            feature["emoji"]!,
-            feature["title"]!,
-            feature["desc"]!,
-          )),
+          ...features.map(
+                (feature) => _buildFeature(
+              feature["emoji"]!,
+              feature["title"]!,
+              feature["desc"]!,
+            ),
+          ),
         ],
       ),
     );
@@ -453,7 +579,10 @@ class _AboutPageState extends State<AboutPage>
             padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
+                colors: [
+                  Color(0xFFFF6B6B),
+                  Color(0xFFFF8E53),
+                ],
               ),
               borderRadius: BorderRadius.circular(12.r),
             ),
@@ -472,7 +601,7 @@ class _AboutPageState extends State<AboutPage>
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF00ACC1),
+                    color: const Color(0xFF00ACC1),
                   ),
                 ),
                 Text(
@@ -501,7 +630,10 @@ class _AboutPageState extends State<AboutPage>
       padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
+          colors: [
+            Color(0xFFFF6B6B),
+            Color(0xFFFF8E53),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -530,7 +662,7 @@ class _AboutPageState extends State<AboutPage>
                     Shadow(
                       blurRadius: 10.r,
                       color: Colors.black26,
-                      offset: Offset(0, 2),
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
@@ -587,12 +719,11 @@ class _AboutPageState extends State<AboutPage>
           SizedBox(width: 8.w),
           Row(
             children: [
-              Text("⭐"),
+              const Text("⭐"),
               SizedBox(width: 2.w),
-              Text("⭐"),
+              const Text("⭐"),
               SizedBox(width: 2.w),
-              Text("⭐"),
-
+              const Text("⭐"),
             ],
           ),
         ],

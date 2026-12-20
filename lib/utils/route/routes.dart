@@ -15,7 +15,10 @@ import 'package:kids_learning_app/screens/modules/fruits.dart';
 import 'package:kids_learning_app/screens/modules/parts.dart';
 import 'package:kids_learning_app/screens/modules/planets.dart';
 import 'package:kids_learning_app/screens/modules/table.dart';
+import 'package:kids_learning_app/screens/animal/animal_of_day.dart';
 import 'package:kids_learning_app/screens/daily/daily_challenge.dart';
+import 'package:kids_learning_app/screens/games/pick_games.dart';
+import 'package:kids_learning_app/screens/zoo/my_zoo.dart';
 import 'package:kids_learning_app/screens/games/memory_match.dart';
 import 'package:kids_learning_app/screens/games/sound_guess.dart';
 import 'package:kids_learning_app/screens/splash_screen.dart';
@@ -63,6 +66,16 @@ class Routers {
         return slidePageRoute(const TablePage());
       case AllRoutesConstant.dailyRoute:
         return slidePageRoute(const DailyChallengePage());
+      case AllRoutesConstant.zooRoute:
+        return slidePageRoute(const MyZooPage());
+      case AllRoutesConstant.todayAnimalRoute:
+        return slidePageRoute(const TodayAnimalPage());
+      case AllRoutesConstant.diaryRoute:
+        return slidePageRoute(const AnimalDiaryPage());
+      case AllRoutesConstant.shadowRoute:
+        return slidePageRoute(const ShadowMatchPage());
+      case AllRoutesConstant.oddRoute:
+        return slidePageRoute(const OddOneOutPage());
       case AllRoutesConstant.stickersRoute:
         return slidePageRoute(const StickerAlbumPage());
       case AllRoutesConstant.memoryRoute:

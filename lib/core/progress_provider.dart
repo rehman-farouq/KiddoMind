@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:kids_learning_app/core/daily_plan.dart';
 import 'package:kids_learning_app/model/sticker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +21,16 @@ class ProgressProvider extends ChangeNotifier {
   static const _kRescueDay = 'progress_rescue_day';
   static const _kBonusDay = 'progress_bonus_day';
   static const _kBonusCount = 'progress_bonus_count';
+  static const _kDiary = 'progress_diary';
+  static const _kAnimalDay = 'progress_animal_day';
+  static const _kGameBonusDay = 'progress_game_bonus_day';
+  static const _kBonusFriendDay = 'progress_bonus_friend_day';
+
+  /// Extra stars for finishing the "game of the day".
+  static const int gameOfDayBonus = 2;
+
+  /// A sticker for every this-many animal friends in the diary.
+  static const int diaryPerSticker = 5;
 
   /// Free stickers a child can get per day by watching a video.
   static const int maxBonusStickersPerDay = 3;
@@ -46,6 +58,11 @@ class ProgressProvider extends ChangeNotifier {
   final List<StickerReveal> _pendingReveals = [];
   final Random _rng = Random();
 
+  final Map<String, String> _diary = {}; // animal name -> date collected
+  String? _animalDay;
+  String? _gameBonusDay;
+  String? _bonusFriendDay;
+
   int _rescueStreak = 0;
   String? _rescueDay;
   String? _bonusDay;
@@ -68,6 +85,15 @@ class ProgressProvider extends ChangeNotifier {
   bool hasSticker(String id) => _stickers.contains(id);
 
   bool get hasPendingReveals => _pendingReveals.isNotEmpty;
+
+  int get diaryCount => _diary.length;
+  bool hasDiary(String name) => _diary.containsKey(name);
+  String? diaryDate(String name) => _diary[name];
+  bool get todayAnimalDone => _animalDay == todayKey;
+  bool get todayGameDone => _gameBonusDay == todayKey;
+
+  /// One bonus animal friend per day (after a rewarded video).
+  bool get bonusFriendAvailable => _bonusFriendDay != todayKey;
 
   /// A streak that was lost yesterday can be rescued (today only).
   bool get canRescueStreak => _rescueDay == todayKey && _rescueStreak > 0;
@@ -111,6 +137,18 @@ class ProgressProvider extends ChangeNotifier {
       _rescueDay = prefs.getString(_kRescueDay);
       _bonusDay = prefs.getString(_kBonusDay);
       _bonusCount = prefs.getInt(_kBonusCount) ?? 0;
+      _animalDay = prefs.getString(_kAnimalDay);
+      _gameBonusDay = prefs.getString(_kGameBonusDay);
+      _bonusFriendDay = prefs.getString(_kBonusFriendDay);
+      try {
+        final raw = prefs.getString(_kDiary);
+        if (raw != null) {
+          final map = jsonDecode(raw) as Map<String, dynamic>;
+          _diary
+            ..clear()
+            ..addAll(map.map((k, v) => MapEntry(k, v.toString())));
+        }
+      } catch (_) {}
       _stickers
         ..clear()
         ..addAll(prefs.getStringList(_kStickers) ?? const <String>[]);
@@ -184,6 +222,54 @@ class ProgressProvider extends ChangeNotifier {
     _pendingReveals.add(StickerReveal(sticker, reason));
     await prefs.setStringList(_kStickers, _stickers.toList());
     return sticker;
+  }
+
+  /// Puts today's animal friend in the diary. Rewards 1 star (once a day) and
+  /// a sticker for every [diaryPerSticker] friends. Returns stars earned.
+  Future<int> collectTodayAnimal(String name) async {
+    if (todayAnimalDone) return 0;
+    final prefs = await SharedPreferences.getInstance();
+    _animalDay = todayKey;
+    await prefs.setString(_kAnimalDay, todayKey);
+
+    final isNew = !_diary.containsKey(name);
+    if (isNew) {
+      _diary[name] = todayKey;
+      await prefs.setString(_kDiary, jsonEncode(_diary));
+      if (_diary.length % diaryPerSticker == 0) {
+        await _grantSticker(prefs, '${_diary.length} animal friends! 📔');
+      }
+    }
+    await addStars(1);
+    notifyListeners();
+    return 1;
+  }
+
+  /// Adds [name] to the diary as a bonus friend (once a day, after a video).
+  Future<bool> collectBonusFriend(String name) async {
+    if (!bonusFriendAvailable || _diary.containsKey(name)) return false;
+    final prefs = await SharedPreferences.getInstance();
+    _bonusFriendDay = todayKey;
+    await prefs.setString(_kBonusFriendDay, todayKey);
+    _diary[name] = todayKey;
+    await prefs.setString(_kDiary, jsonEncode(_diary));
+    if (_diary.length % diaryPerSticker == 0) {
+      await _grantSticker(prefs, '${_diary.length} animal friends! 📔');
+    }
+    notifyListeners();
+    return true;
+  }
+
+  /// Bonus stars when [gameId] is today's "game of the day" (once a day).
+  Future<int> claimTodayGameBonus(String gameId) async {
+    if (todayGameDone) return 0;
+    if (DailyPlan.gameFor(DateTime.now()).id != gameId) return 0;
+    final prefs = await SharedPreferences.getInstance();
+    _gameBonusDay = todayKey;
+    await prefs.setString(_kGameBonusDay, todayKey);
+    await addStars(gameOfDayBonus);
+    notifyListeners();
+    return gameOfDayBonus;
   }
 
   /// Restores the streak lost yesterday (after a rewarded video).

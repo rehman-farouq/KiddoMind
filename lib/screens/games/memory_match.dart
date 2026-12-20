@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:kids_learning_app/core/ad_service.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
+import 'package:kids_learning_app/core/daily_plan.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/utils/constant/constants.dart';
 import 'package:kids_learning_app/widgets/ad_banner.dart';
@@ -64,11 +65,22 @@ class _MemoryMatchPageState extends State<MemoryMatchPage> {
   }
 
   List<_Item> _randomTheme() {
-    final themes = <List<_Item>>[
-      AppConstants.animals.map((a) => _Item(a.name, a.svgAsset)).toList(),
-      AppConstants.birds.map((b) => _Item(b.name, b.jpgAsset)).toList(),
-      AppConstants.Fruits.map((f) => _Item(f.name, f.svgAsset)).toList(),
-    ];
+    final animals =
+        AppConstants.animals.map((a) => _Item(a.name, a.svgAsset)).toList();
+    final birds =
+        AppConstants.birds.map((b) => _Item(b.name, b.jpgAsset)).toList();
+    final fruits =
+        AppConstants.Fruits.map((f) => _Item(f.name, f.svgAsset)).toList();
+    // The weekly theme decides the pictures when it matches a card set.
+    switch (DailyPlan.themeFor(DateTime.now()).id) {
+      case 'animals':
+        return animals;
+      case 'birds':
+        return birds;
+      case 'fruits':
+        return fruits;
+    }
+    final themes = <List<_Item>>[animals, birds, fruits];
     return themes[_rnd.nextInt(themes.length)];
   }
 
@@ -160,7 +172,9 @@ class _MemoryMatchPageState extends State<MemoryMatchPage> {
     final level = _level!;
     final ratio = _moves / level.pairs;
     final stars = ratio <= 1.7 ? 3 : ratio <= 2.7 ? 2 : 1;
-    await context.read<ProgressProvider>().addStars(stars);
+    final progress = context.read<ProgressProvider>();
+    await progress.addStars(stars);
+    final bonus = await progress.claimTodayGameBonus('memory');
     if (!mounted) return;
     await AdService.instance.interstitialThenContinue();
     if (!mounted) return;
@@ -170,7 +184,9 @@ class _MemoryMatchPageState extends State<MemoryMatchPage> {
       message: '${level.label} level done in $_moves moves',
       stars: stars,
       doubleStars: stars,
-      bonusText: '+$stars ⭐',
+      bonusText: bonus > 0
+          ? '+$stars ⭐ and +$bonus ⭐ Game of the Day bonus! 🎉'
+          : '+$stars ⭐',
       onPlayAgain: () => setState(() => _level = null),
     );
   }

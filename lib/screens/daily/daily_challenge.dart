@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:kids_learning_app/core/ad_service.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
+import 'package:kids_learning_app/core/daily_plan.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/utils/constant/constants.dart';
 import 'package:kids_learning_app/widgets/ad_banner.dart';
@@ -35,16 +36,40 @@ class DailyChallengeBuilder {
   static List<DailyQuestion> build(DateTime date) {
     final seed = date.year * 10000 + date.month * 100 + date.day;
     final rnd = Random(seed);
-    final makers = <DailyQuestion Function(Random)>[
-      _animal,
-      _bird,
-      _fruit,
-      _planet,
-      _body,
-      _letter,
-      _counting,
-    ]..shuffle(rnd);
-    return makers.take(count).map((m) => m(Random(rnd.nextInt(1 << 30)))).toList();
+    final theme = DailyPlan.themeFor(date);
+
+    final makers = <String, DailyQuestion Function(Random)>{
+      'animals': _animal,
+      'birds': _bird,
+      'fruits': _fruit,
+      'space': _planet,
+      'body': _body,
+      'alphabet': _letter,
+      'numbers': _counting,
+    };
+
+    // 2 questions from this week's theme (different from each other) ...
+    final questions = <DailyQuestion>[];
+    final seen = <String>{};
+    final themed = makers[theme.id]!;
+    for (var i = 0; i < 2; i++) {
+      DailyQuestion q;
+      var tries = 0;
+      do {
+        q = themed(Random(rnd.nextInt(1 << 30)));
+        tries++;
+      } while (seen.contains('${q.prompt}|${q.options[q.answer]}') && tries < 12);
+      seen.add('${q.prompt}|${q.options[q.answer]}');
+      questions.add(q);
+    }
+
+    // ... and the rest from other topics, so the day still feels varied.
+    final others = makers.keys.where((k) => k != theme.id).toList()..shuffle(rnd);
+    for (final k in others.take(count - questions.length)) {
+      questions.add(makers[k]!(Random(rnd.nextInt(1 << 30))));
+    }
+    questions.shuffle(rnd);
+    return questions;
   }
 
   static DailyQuestion _choice<T>({
@@ -260,6 +285,17 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
                     ),
                   );
                 }),
+              ),
+              Padding(
+                padding: EdgeInsets.only(top: 6.h),
+                child: Text(
+                  '${DailyPlan.themeFor(DateTime.now()).emoji} ${DailyPlan.themeFor(DateTime.now()).title}',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.shade800,
+                  ),
+                ),
               ),
               if (_practice)
                 Padding(

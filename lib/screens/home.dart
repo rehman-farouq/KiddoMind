@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/core/daily_plan.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/core/update_service.dart';
 import 'package:kids_learning_app/model/sticker.dart';
@@ -312,17 +313,19 @@ class _MyHomePageState extends State<MyHomePage>
           padding: EdgeInsets.all(12.w),
           child: Column(
             children: [
-              AnimatedBuilder(
-                animation: _floatAnimation,
-                builder: (context, child) {
-                  return Transform.translate(
-                    offset: Offset(0, _floatAnimation.value),
-                    child: _buildWelcomeMessage(),
-                  );
-                },
-              ),
-              SizedBox(height: 12.h),
+              // AnimatedBuilder(
+              //   animation: _floatAnimation,
+              //   builder: (context, child) {
+              //     return Transform.translate(
+              //       offset: Offset(0, _floatAnimation.value),
+              //       child: _buildWelcomeMessage(),
+              //     );
+              //   },
+              // ),
+              // SizedBox(height: 12.h),
               _buildDailyCard(),
+              SizedBox(height: 10.h),
+              _buildTodaySection(),
               SizedBox(height: 16.h),
               AnimatedBuilder(
                 animation: _animationController,
@@ -363,6 +366,142 @@ class _MyHomePageState extends State<MyHomePage>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildTodaySection() {
+    final now = DateTime.now();
+    final theme = DailyPlan.themeFor(now);
+    final game = DailyPlan.gameFor(now);
+
+    return Consumer<ProgressProvider>(
+      builder: (context, p, _) {
+        Widget tile({
+          required String emoji,
+          required String label,
+          required Color color,
+          required String route,
+          bool done = false,
+        }) {
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => _openRoute(route),
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 3.w),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(18.r),
+                ),
+                child: Column(
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Text(emoji, style: TextStyle(fontSize: 28.sp)),
+                        if (done)
+                          Positioned(
+                            right: -8,
+                            top: -6,
+                            child: Text('✅', style: TextStyle(fontSize: 14.sp)),
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.5.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+              decoration: BoxDecoration(
+                color: theme.color,
+                borderRadius: BorderRadius.circular(18.r),
+              ),
+              child: Row(
+                children: [
+                  Text(theme.emoji, style: TextStyle(fontSize: 26.sp)),
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'This week: ${theme.title}',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          theme.subtitle,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.95),
+                            fontSize: 11.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 10.h),
+            Row(
+              children: [
+                tile(
+                  emoji: '🦁',
+                  label: 'Animal of the Day',
+                  color: const Color(0xFF8D6E63),
+                  route: AllRoutesConstant.todayAnimalRoute,
+                  done: p.todayAnimalDone,
+                ),
+                SizedBox(width: 8.w),
+                tile(
+                  emoji: game.emoji,
+                  label: p.todayGameDone
+                      ? '${game.name}\nDone today!'
+                      : '${game.name}\n+${ProgressProvider.gameOfDayBonus} ⭐ today',
+                  color: const Color(0xFF5C6BC0),
+                  route: game.route,
+                  done: p.todayGameDone,
+                ),
+                SizedBox(width: 8.w),
+                tile(
+                  emoji: '🏡',
+                  label: 'My Zoo',
+                  color: const Color(0xFF43A047),
+                  route: AllRoutesConstant.zooRoute,
+                ),
+                SizedBox(width: 8.w),
+                tile(
+                  emoji: '📔',
+                  label: 'My Diary\n${p.diaryCount} friends',
+                  color: const Color(0xFFEF6C00),
+                  route: AllRoutesConstant.diaryRoute,
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:kids_learning_app/core/ad_service.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
+import 'package:kids_learning_app/core/daily_plan.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/utils/constant/constants.dart';
 import 'package:kids_learning_app/widgets/ad_banner.dart';
@@ -68,7 +69,13 @@ class _SoundGuessPageState extends State<SoundGuessPage> {
 
     final rounds = <_Round>[];
     for (var i = 0; i < _rounds; i++) {
-      final pool = (i.isEven ? animals : birds);
+      // Animal Week / Bird Week uses only that group, other weeks mix both.
+      final themeId = DailyPlan.themeFor(DateTime.now()).id;
+      final pool = themeId == 'animals'
+          ? animals
+          : themeId == 'birds'
+              ? birds
+              : (i.isEven ? animals : birds);
       final shuffled = List<_Creature>.from(pool)..shuffle(_rnd);
       final answer = shuffled.first;
       final options = <_Creature>[answer, ...shuffled.skip(1).take(2)]
@@ -136,7 +143,9 @@ class _SoundGuessPageState extends State<SoundGuessPage> {
 
   Future<void> _finish() async {
     final stars = _score >= 7 ? 3 : _score >= 5 ? 2 : 1;
-    await context.read<ProgressProvider>().addStars(stars);
+    final progress = context.read<ProgressProvider>();
+    await progress.addStars(stars);
+    final bonus = await progress.claimTodayGameBonus('sound');
     if (!mounted) return;
     await AdService.instance.interstitialThenContinue();
     if (!mounted) return;
@@ -146,7 +155,9 @@ class _SoundGuessPageState extends State<SoundGuessPage> {
       message: 'You guessed $_score of $_rounds on the first try',
       stars: stars,
       doubleStars: stars,
-      bonusText: '+$stars ⭐',
+      bonusText: bonus > 0
+          ? '+$stars ⭐ and +$bonus ⭐ Game of the Day bonus! 🎉'
+          : '+$stars ⭐',
       onPlayAgain: _newGame,
     );
   }
