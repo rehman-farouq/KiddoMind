@@ -28,10 +28,15 @@ class AdService {
   static const String _realInterstitial =
       'ca-app-pub-1898326785419043/5954118845';
 
+  // Rewarded ad unit. Create a "Rewarded" ad unit in AdMob and paste its id
+  // here. While this is empty, rewarded buttons are hidden in release builds.
+  static const String _realRewarded = 'ca-app-pub-1898326785419043/6891733325';
+
   // Google's official sample ad units.
   static const String _testBanner = 'ca-app-pub-3940256099942544/6300978111';
   static const String _testInterstitial =
       'ca-app-pub-3940256099942544/1033173712';
+  static const String _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
 
   bool get isEnabled =>
       adsEnabled && !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -39,6 +44,14 @@ class AdService {
   String get bannerUnitId => kReleaseMode ? _realBanner : _testBanner;
   String get _interstitialUnitId =>
       kReleaseMode ? _realInterstitial : _testInterstitial;
+
+  String get _rewardedUnitId => kReleaseMode ? _realRewarded : _testRewarded;
+
+  /// true while a rewarded video is loaded and ready to show.
+  final ValueNotifier<bool> rewardedReady = ValueNotifier<bool>(false);
+  RewardedAd? _rewarded;
+  bool _loadingRewarded = false;
+  int _rewardedRetries = 0;
 
   Future<void>? _initFuture;
   InterstitialAd? _interstitial;
@@ -67,6 +80,7 @@ class AdService {
       );
       await MobileAds.instance.initialize();
       _loadInterstitial();
+      _loadRewarded();
     } catch (e) {
       debugPrint('AdService init failed: $e');
       _initFuture = null;
@@ -90,6 +104,73 @@ class AdService {
         },
       ),
     );
+  }
+
+  void _loadRewarded() {
+    if (!isEnabled || _loadingRewarded || _rewarded != null) return;
+    if (_rewardedUnitId.isEmpty) return;
+    _loadingRewarded = true;
+    RewardedAd.load(
+      adUnitId: _rewardedUnitId,
+      request: _request,
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _loadingRewarded = false;
+          _rewardedRetries = 0;
+          _rewarded = ad;
+          rewardedReady.value = true;
+        },
+        onAdFailedToLoad: (error) {
+          _loadingRewarded = false;
+          rewardedReady.value = false;
+          debugPrint('Rewarded failed to load: $error');
+          if (_rewardedRetries < 3) {
+            _rewardedRetries++;
+            Future.delayed(const Duration(seconds: 30), _loadRewarded);
+          }
+        },
+      ),
+    );
+  }
+
+  /// Shows a rewarded video. Returns true only if the child watched it far
+  /// enough to earn the reward.
+  Future<bool> showRewarded() async {
+    final ad = _rewarded;
+    if (!isEnabled || ad == null || _showing) return false;
+    _rewarded = null;
+    rewardedReady.value = false;
+    _showing = true;
+    AppAudio.instance.stop();
+
+    final done = Completer<bool>();
+    var earned = false;
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        _showing = false;
+        _loadRewarded();
+        if (!done.isCompleted) done.complete(earned);
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        _showing = false;
+        _loadRewarded();
+        if (!done.isCompleted) done.complete(false);
+      },
+    );
+    ad.show(onUserEarnedReward: (ad, reward) => earned = true);
+    return done.future;
+  }
+
+  /// Awaitable version of [maybeShowInterstitial]: completes right away if no
+  /// ad is due, or after the ad has been closed.
+  Future<void> interstitialThenContinue() {
+    final c = Completer<void>();
+    maybeShowInterstitial(then: () {
+      if (!c.isCompleted) c.complete();
+    });
+    return c.future;
   }
 
   /// Call when a quiz is completed, before the result is shown.

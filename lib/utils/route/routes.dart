@@ -15,7 +15,11 @@ import 'package:kids_learning_app/screens/modules/fruits.dart';
 import 'package:kids_learning_app/screens/modules/parts.dart';
 import 'package:kids_learning_app/screens/modules/planets.dart';
 import 'package:kids_learning_app/screens/modules/table.dart';
+import 'package:kids_learning_app/screens/daily/daily_challenge.dart';
+import 'package:kids_learning_app/screens/games/memory_match.dart';
+import 'package:kids_learning_app/screens/games/sound_guess.dart';
 import 'package:kids_learning_app/screens/splash_screen.dart';
+import 'package:kids_learning_app/screens/stickers/sticker_album.dart';
 import 'package:kids_learning_app/utils/route/page_transtion.dart';
 import 'package:kids_learning_app/utils/route/route_constant.dart';
 
@@ -57,6 +61,14 @@ class Routers {
         return slidePageRoute(const CountingPage());
       case AllRoutesConstant.tableRoute:
         return slidePageRoute(const TablePage());
+      case AllRoutesConstant.dailyRoute:
+        return slidePageRoute(const DailyChallengePage());
+      case AllRoutesConstant.stickersRoute:
+        return slidePageRoute(const StickerAlbumPage());
+      case AllRoutesConstant.memoryRoute:
+        return slidePageRoute(const MemoryMatchPage());
+      case AllRoutesConstant.soundGuessRoute:
+        return slidePageRoute(const SoundGuessPage());
 
       default:
         return MaterialPageRoute(

@@ -16,4 +16,8 @@ class AllRoutesConstant {
   static const String mainhomeRoute = '/main_home';
   static const String countingRoute = '/counting';
   static const String tableRoute = '/table';
+  static const String dailyRoute = '/daily';
+  static const String stickersRoute = '/stickers';
+  static const String memoryRoute = '/memory';
+  static const String soundGuessRoute = '/sound_guess';
 }

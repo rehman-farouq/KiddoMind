@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
+import 'package:kids_learning_app/core/update_service.dart';
+import 'package:kids_learning_app/model/sticker.dart';
+import 'package:kids_learning_app/widgets/rewarded_flow.dart';
+import 'package:kids_learning_app/widgets/sticker_reveal.dart';
 import 'package:provider/provider.dart';
 import 'package:kids_learning_app/utils/app_assets_path/assets_path.dart';
 import 'package:kids_learning_app/utils/constant/const_dimensions.dart';
@@ -47,6 +51,7 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage>
     with TickerProviderStateMixin {
+  bool _revealing = false;
   late List<bool> _isImageClicked;
   late List<CategoryItem> _shuffledCategories;
   late AnimationController _animationController;
@@ -137,12 +142,33 @@ class _MyHomePageState extends State<MyHomePage>
       route: AllRoutesConstant.tableRoute,
       color: const Color(0xFFE91E63),
     ),
+    CategoryItem(
+      title: "Memory Match",
+      emoji: "🃏",
+      image: "assets/images/memory.png",
+      shortDesc: "Find the pairs!",
+      route: AllRoutesConstant.memoryRoute,
+      color: const Color(0xFF3F51B5),
+    ),
+    CategoryItem(
+      title: "Guess the Sound",
+      emoji: "🔊",
+      image: "assets/images/sound_guess.png",
+      shortDesc: "Who is making this sound?",
+      route: AllRoutesConstant.soundGuessRoute,
+      color: const Color(0xFF7B1FA2),
+    ),
   ];
 
   @override
   void initState() {
     super.initState();
     _shuffleCategories();
+
+    // Ask Google Play if a newer version of the app is available.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) UpdateService.instance.checkOnStart(context);
+    });
 
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
@@ -177,8 +203,40 @@ class _MyHomePageState extends State<MyHomePage>
     super.dispose();
   }
 
+  Future<void> _openRoute(String route) async {
+    await Navigator.pushNamed(context, route);
+    if (!mounted) return;
+    _checkReveals();
+  }
+
+  Future<void> _checkReveals() async {
+    if (_revealing || !mounted) return;
+    final progress = context.read<ProgressProvider>();
+    if (!progress.hasPendingReveals) return;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return;
+    _revealing = true;
+    final reveals = progress.takePendingReveals();
+    await showStickerReveals(context, reveals);
+    _revealing = false;
+  }
+
+  /// New features are always shown first; the rest are shuffled as before.
+  final List<String> _pinnedRoutes = [
+    AllRoutesConstant.memoryRoute,
+    AllRoutesConstant.soundGuessRoute,
+  ];
+
   void _shuffleCategories() {
-    _shuffledCategories = List.from(_baseCategories)..shuffle();
+    final pinned = <CategoryItem>[
+      for (final r in _pinnedRoutes)
+        ..._baseCategories.where((c) => c.route == r),
+    ];
+    final rest = _baseCategories
+        .where((c) => !_pinnedRoutes.contains(c.route))
+        .toList()
+      ..shuffle();
+    _shuffledCategories = [...pinned, ...rest];
     _isImageClicked = List.generate(
       _shuffledCategories.length,
           (index) => false,
@@ -263,6 +321,8 @@ class _MyHomePageState extends State<MyHomePage>
                   );
                 },
               ),
+              SizedBox(height: 12.h),
+              _buildDailyCard(),
               SizedBox(height: 16.h),
               AnimatedBuilder(
                 animation: _animationController,
@@ -303,6 +363,160 @@ class _MyHomePageState extends State<MyHomePage>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildRescueCard(ProgressProvider p) {
+    return RewardedReady(
+      builder: (_) => Padding(
+        padding: EdgeInsets.only(bottom: 10.h),
+        child: GestureDetector(
+          onTap: () async {
+            final ok = await watchAdForReward(context);
+            if (!ok || !mounted) return;
+            await p.rescueStreak();
+            if (mounted) _checkReveals();
+          },
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(12.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFA000),
+              borderRadius: BorderRadius.circular(20.r),
+            ),
+            child: Row(
+              children: [
+                Text('🔥', style: TextStyle(fontSize: 34.sp)),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Text(
+                    'Oh no! Your ${p.rescuableStreak} day streak ended.\n'
+                    'Watch a video to save it! 📺',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDailyCard() {
+    return Consumer<ProgressProvider>(
+      builder: (context, p, _) {
+        if (p.loaded && p.hasPendingReveals) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _checkReveals());
+        }
+        final done = p.dailyDoneToday;
+        final next = p.nextMilestone;
+        return Column(
+          children: [
+            if (p.canRescueStreak) _buildRescueCard(p),
+            GestureDetector(
+              onTap: () => _openRoute(AllRoutesConstant.dailyRoute),
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(14.w),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: done
+                        ? const [Color(0xFF66BB6A), Color(0xFF43A047)]
+                        : const [Color(0xFF7E57C2), Color(0xFFEC407A)],
+                  ),
+                  borderRadius: BorderRadius.circular(22.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.15),
+                      blurRadius: 12.r,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Text(done ? '✅' : '🎯', style: TextStyle(fontSize: 40.sp)),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            done ? 'Daily Challenge done!' : "Today's Challenge",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 17.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            done
+                                ? 'New challenge tomorrow. Tap to practice!'
+                                : '5 questions • win a sticker 🎁',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.95),
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.play_circle_fill_rounded,
+                        color: Colors.white, size: 36.sp),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 10.h),
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18.r),
+                    ),
+                    child: Text(
+                      next == null
+                          ? '🔥 ${p.streak} day streak!'
+                          : '🔥 ${p.streak} day streak\n$next days = free sticker',
+                      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _openRoute(AllRoutesConstant.stickersRoute),
+                    child: Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF9C27B0),
+                        borderRadius: BorderRadius.circular(18.r),
+                      ),
+                      child: Text(
+                        '🎁 My Stickers\n${p.stickerCount} / ${StickerCatalog.total}',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -381,8 +595,8 @@ class _MyHomePageState extends State<MyHomePage>
           _isImageClicked[index] = !_isImageClicked[index];
         });
         Future.delayed(const Duration(milliseconds: 250), () {
-          if (!context.mounted) return;
-          Navigator.pushNamed(context, category.route);
+          if (!mounted) return;
+          _openRoute(category.route);
         });
       },
       child: AnimatedContainer(

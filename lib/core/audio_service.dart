@@ -17,8 +17,13 @@ class AppAudio {
 
   bool _initialized = false;
   String _language = defaultLanguage;
+
+  /// Language currently set on the TTS engine (may differ from [_language]
+  /// while an Urdu lesson is speaking).
+  String? _engineLanguage;
   double? _rate;
   double? _pitch;
+  final Map<String, bool> _availability = {};
 
   String get language => _language;
 
@@ -50,9 +55,27 @@ class AppAudio {
       final ok = available == true || available == 1;
       _language = ok ? code : defaultLanguage;
       await _tts.setLanguage(_language);
+      _engineLanguage = _language;
     } catch (e) {
       _language = defaultLanguage;
       debugPrint('AppAudio language error: $e');
+    }
+  }
+
+  Future<void> _ensureEngineLanguage(String code) async {
+    if (_engineLanguage == code) return;
+    await _tts.setLanguage(code);
+    _engineLanguage = code;
+  }
+
+  Future<void> _applyVoice(double rate, double pitch) async {
+    if (_rate != rate) {
+      _rate = rate;
+      await _tts.setSpeechRate(rate);
+    }
+    if (_pitch != pitch) {
+      _pitch = pitch;
+      await _tts.setPitch(pitch);
     }
   }
 
@@ -63,17 +86,46 @@ class AppAudio {
   }) async {
     if (text.trim().isEmpty) return;
     try {
-      if (_rate != rate) {
-        _rate = rate;
-        await _tts.setSpeechRate(rate);
-      }
-      if (_pitch != pitch) {
-        _pitch = pitch;
-        await _tts.setPitch(pitch);
-      }
+      await _ensureEngineLanguage(_language);
+      await _applyVoice(rate, pitch);
       await _tts.speak(text);
     } catch (e) {
       debugPrint('AppAudio.speak failed: $e');
+    }
+  }
+
+  /// Whether the phone's text-to-speech engine has a voice for [code].
+  Future<bool> isLanguageAvailable(String code) async {
+    final cached = _availability[code];
+    if (cached != null) return cached;
+    try {
+      final available = await _tts.isLanguageAvailable(code);
+      final ok = available == true || available == 1;
+      _availability[code] = ok;
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Speaks [text] in another language (e.g. 'ur-PK') without changing the
+  /// language the parent chose. Returns false if the voice is not installed.
+  Future<bool> speakIn(
+    String text,
+    String code, {
+    double rate = 0.4,
+    double pitch = 1.0,
+  }) async {
+    if (text.trim().isEmpty) return false;
+    try {
+      if (!await isLanguageAvailable(code)) return false;
+      await _ensureEngineLanguage(code);
+      await _applyVoice(rate, pitch);
+      await _tts.speak(text);
+      return true;
+    } catch (e) {
+      debugPrint('AppAudio.speakIn failed: $e');
+      return false;
     }
   }
 
