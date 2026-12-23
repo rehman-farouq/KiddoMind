@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/widgets/ad_offer_button.dart';
 import 'package:kids_learning_app/core/ad_service.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
 import 'package:kids_learning_app/core/daily_plan.dart';
@@ -286,22 +287,10 @@ class _TodayAnimalPageState extends State<TodayAnimalPage> {
                         RewardedReady(
                           builder: (_) => Padding(
                             padding: EdgeInsets.only(top: 8.h),
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFFFA000),
-                                foregroundColor: Colors.white,
-                                minimumSize: Size(double.infinity, 46.h),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20.r),
-                                ),
-                              ),
-                              icon: const Icon(Icons.ondemand_video_rounded),
-                              label: Text(
-                                'Meet a bonus friend (watch a video)',
-                                style: TextStyle(fontSize: 14.sp),
-                              ),
-                              onPressed: _bonusFriend,
-                            ),
+                            child: AdOfferButton(
+label: 'Meet a bonus friend (watch a video)',
+onPressed: _bonusFriend,
+),
                           ),
                         ),
                       SizedBox(height: 8.h),
@@ -410,16 +399,16 @@ class AnimalDiaryPage extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Meet a new friend? 🎁'),
-        content: const Text('Watch a short video to meet this friend today. (One bonus friend per day)'),
+        content: const Text('Watch a video advertisement to meet this friend today. (One bonus friend per day)'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Not now'),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Watch video'),
-          ),
+          AdOfferButton(
+label: 'Watch video',
+onPressed: () => Navigator.of(ctx).pop(true),
+),
         ],
       ),
     );

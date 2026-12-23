@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/widgets/ad_offer_button.dart';
 import 'package:kids_learning_app/core/daily_plan.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/core/update_service.dart';
@@ -509,38 +510,15 @@ class _MyHomePageState extends State<MyHomePage>
     return RewardedReady(
       builder: (_) => Padding(
         padding: EdgeInsets.only(bottom: 10.h),
-        child: GestureDetector(
-          onTap: () async {
+        child: AdOfferButton(
+          label:
+              'Restore your ${p.rescuableStreak} day streak with a video ad',
+          onPressed: () async {
             final ok = await watchAdForReward(context);
             if (!ok || !mounted) return;
             await p.rescueStreak();
             if (mounted) _checkReveals();
           },
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFA000),
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Row(
-              children: [
-                Text('🔥', style: TextStyle(fontSize: 34.sp)),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Text(
-                    'Oh no! Your ${p.rescuableStreak} day streak ended.\n'
-                    'Watch a video to save it! 📺',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

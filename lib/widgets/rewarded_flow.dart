@@ -26,7 +26,8 @@ Future<bool> showParentGate(BuildContext context) async {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'To watch a short video, ask a parent to solve:',
+            'This will play a video advertisement to get your reward. '
+            'To start, ask a parent to solve:',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14.sp),
           ),
@@ -53,7 +54,7 @@ Future<bool> showParentGate(BuildContext context) async {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
+          child: const Text('No thanks, skip'),
         ),
       ],
     ),

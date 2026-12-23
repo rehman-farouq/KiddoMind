@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/widgets/ad_offer_button.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/model/sticker.dart';
@@ -65,18 +66,9 @@ class StickerAlbumPage extends StatelessWidget {
                   RewardedReady(
                     builder: (_) => Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFA000),
-                          foregroundColor: Colors.white,
-                          minimumSize: Size(double.infinity, 44.h),
-                        ),
-                        icon: const Icon(Icons.ondemand_video_rounded),
-                        label: Text(
-                          'Free sticker: watch a video (${progress.bonusStickersLeft} left today)',
-                          style: TextStyle(fontSize: 13.sp),
-                        ),
-                        onPressed: () async {
+                      child: AdOfferButton(
+label: 'Free sticker: watch a video (${progress.bonusStickersLeft} left today)',
+onPressed: () async {
                           final ok = await watchAdForReward(context);
                           if (!ok || !context.mounted) return;
                           await progress.grantBonusSticker();
@@ -86,7 +78,7 @@ class StickerAlbumPage extends StatelessWidget {
                             progress.takePendingReveals(),
                           );
                         },
-                      ),
+),
                     ),
                   ),
                 Expanded(

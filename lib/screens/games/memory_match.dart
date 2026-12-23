@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/widgets/ad_offer_button.dart';
 import 'package:kids_learning_app/core/ad_service.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
 import 'package:kids_learning_app/core/daily_plan.dart';
@@ -292,15 +293,10 @@ class _MemoryMatchPageState extends State<MemoryMatchPage> {
           RewardedReady(
             builder: (_) => Padding(
               padding: EdgeInsets.only(bottom: 8.h),
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFA000),
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(Icons.visibility_rounded),
-                label: const Text('Peek at the cards (watch a video)'),
-                onPressed: _peek,
-              ),
+              child: AdOfferButton(
+label: 'Peek at the cards (watch a video)',
+onPressed: _peek,
+),
             ),
           ),
       ],

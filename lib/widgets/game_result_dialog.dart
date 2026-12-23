@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/widgets/ad_offer_button.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/utils/route/route_constant.dart';
@@ -128,24 +129,9 @@ Future<void> showGameResult(
                     )
                   else
                     RewardedReady(
-                      builder: (_) => ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFA000),
-                          foregroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16.w,
-                            vertical: 10.h,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18.r),
-                          ),
-                        ),
-                        icon: const Icon(Icons.ondemand_video_rounded),
-                        label: Text(
-                          'Watch a video: +$doubleStars ⭐ bonus',
-                          style: TextStyle(fontSize: 13.sp),
-                        ),
-                        onPressed: () async {
+                      builder: (_) => AdOfferButton(
+label: 'Watch a video: +$doubleStars ⭐ bonus',
+onPressed: () async {
                           final ok = await watchAdForReward(dialogContext);
                           if (!ok || !dialogContext.mounted) return;
                           await progress.addStars(doubleStars);
@@ -156,7 +142,7 @@ Future<void> showGameResult(
                             await showStickerReveals(dialogContext, more);
                           }
                         },
-                      ),
+),
                     ),
                 ],
                 SizedBox(height: 18.h),

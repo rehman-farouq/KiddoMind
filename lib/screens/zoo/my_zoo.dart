@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:kids_learning_app/widgets/ad_offer_button.dart';
 import 'package:kids_learning_app/core/audio_service.dart';
 import 'package:kids_learning_app/core/progress_provider.dart';
 import 'package:kids_learning_app/model/sticker.dart';
@@ -276,14 +277,10 @@ class _MyZooPageState extends State<MyZooPage> {
                         width: double.infinity,
                         color: Colors.white,
                         padding: EdgeInsets.only(top: 6.h),
-                        child: TextButton.icon(
-                          icon: const Icon(Icons.ondemand_video_rounded),
-                          label: Text(
-                            '🎁 Free sticker: watch a video (${progress.bonusStickersLeft} left today)',
-                            style: TextStyle(fontSize: 13.sp),
-                          ),
-                          onPressed: () => _freeSticker(progress),
-                        ),
+                        child: AdOfferButton(
+label: '🎁 Free sticker: watch a video (${progress.bonusStickersLeft} left today)',
+onPressed: () => _freeSticker(progress),
+),
                       ),
                     ),
                   _tray(owned),
